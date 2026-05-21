@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WeDriveU Maximo Ticketing System</title>
+<style>
+  :root {
+    --ink:#11181f; --ink-soft:#45525e; --paper:#f4f6f8; --card:#fff;
+    --line:#d9e0e6; --brand:#0a4d8c; --brand-dk:#073a6b; --accent:#f2a900;
+    --ok:#1f8a4c; --err:#c0392b;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    font-family:'Segoe UI','Helvetica Neue',system-ui,sans-serif; color:var(--ink);
+    background:radial-gradient(1200px 400px at 80% -10%, rgba(10,77,140,0.08), transparent 60%), var(--paper);
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  header {
+    background:linear-gradient(135deg,var(--brand-dk),var(--brand)); color:#fff;
+    padding:34px 24px 30px; border-bottom:4px solid var(--accent);
+  }
+  .head-wrap { max-width:1000px; margin:0 auto; }
+  .eyebrow { font-size:12px; letter-spacing:2.5px; text-transform:uppercase; color:rgba(255,255,255,0.7); font-weight:600; margin-bottom:8px; }
+  header h1 { font-size:30px; font-weight:700; letter-spacing:-0.5px; }
+  header p { color:rgba(255,255,255,0.85); margin-top:8px; max-width:640px; font-size:15px; }
+  .container { max-width:1000px; margin:0 auto; padding:28px 24px 60px; }
+  .grid { display:grid; grid-template-columns:300px 1fr; gap:24px; align-items:start; }
+  @media (max-width:820px){ .grid{ grid-template-columns:1fr; } }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:22px; position:sticky; top:20px; }
+  .panel h2 { font-size:13px; text-transform:uppercase; letter-spacing:1.5px; color:var(--brand); margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--line); }
+  .step { display:flex; gap:12px; margin-bottom:16px; }
+  .step-num { flex:0 0 26px; height:26px; border-radius:50%; background:var(--brand); color:#fff; font-size:13px; font-weight:700; display:grid; place-items:center; }
+  .step-txt { font-size:14px; color:var(--ink-soft); }
+  .step-txt strong { color:var(--ink); display:block; font-size:14px; }
+  .meta { margin-top:18px; padding-top:16px; border-top:1px solid var(--line); font-size:13px; color:var(--ink-soft); }
+  .meta-row { display:flex; justify-content:space-between; padding:5px 0; }
+  .meta-row span:last-child { color:var(--ink); font-weight:600; }
+  .form-card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .form-head { padding:16px 20px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(31,138,76,0.18); }
+  .form-head h3 { font-size:15px; font-weight:600; }
+  .form-head .tag { margin-left:auto; font-size:12px; color:var(--ink-soft); }
+  form { padding:24px 26px 28px; }
+  .field { margin-bottom:18px; }
+  .field label { display:block; font-size:13.5px; font-weight:600; margin-bottom:6px; }
+  .field .req { color:var(--err); margin-left:2px; }
+  .field .hint { font-weight:400; color:var(--ink-soft); font-size:12.5px; margin-top:2px; }
+  input, select, textarea {
+    width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px;
+    font:inherit; font-size:14px; color:var(--ink); background:#fcfdfe; transition:border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(10,77,140,0.12); }
+  textarea { resize:vertical; min-height:96px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:540px){ .row2{ grid-template-columns:1fr; } }
+  .field.invalid input, .field.invalid select, .field.invalid textarea { border-color:var(--err); }
+  .err-msg { color:var(--err); font-size:12.5px; margin-top:4px; display:none; }
+  .field.invalid .err-msg { display:block; }
+  .actions { display:flex; align-items:center; gap:14px; margin-top:6px; }
+  button {
+    background:var(--brand); color:#fff; border:0; border-radius:8px; padding:12px 26px;
+    font:inherit; font-size:15px; font-weight:600; cursor:pointer; transition:background .15s;
+  }
+  button:hover { background:var(--brand-dk); }
+  button:disabled { opacity:.6; cursor:not-allowed; }
+  .demo-flag { font-size:12px; color:var(--accent); font-weight:600; }
+  .success { display:none; padding:48px 30px; text-align:center; }
+  .success.show { display:block; }
+  .success .check { width:60px; height:60px; border-radius:50%; background:rgba(31,138,76,0.12); color:var(--ok); display:grid; place-items:center; font-size:30px; margin:0 auto 18px; }
+  .success h3 { font-size:20px; margin-bottom:8px; }
+  .success p { color:var(--ink-soft); font-size:14.5px; max-width:420px; margin:0 auto 6px; }
+  .success .ticket { display:inline-block; margin-top:14px; background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:8px 16px; font-weight:700; letter-spacing:.5px; }
+  .success button { margin-top:22px; background:var(--card); color:var(--brand); border:1px solid var(--line); }
+  .success button:hover { background:var(--paper); }
+  footer { text-align:center; font-size:12.5px; color:var(--ink-soft); padding:0 24px 40px; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="head-wrap">
+      <div class="eyebrow">WeDriveU &middot; Fleet Operations</div>
+      <h1>Maximo Ticketing System</h1>
+      <p>Submit ad hoc Maximo requests — new reports, asset or data corrections, access requests, and bug fixes. Tickets route directly to the Maximo administrator.</p>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="grid">
+      <aside class="panel">
+        <h2>How it works</h2>
+        <div class="step"><div class="step-num">1</div><div class="step-txt"><strong>Fill out the form</strong>Give as much detail as you can so nothing bounces back.</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-txt"><strong>Auto-logged</strong>Your request lands in the admin's tracking sheet instantly.</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-txt"><strong>Triage &amp; reply</strong>The admin reviews, prioritizes, and follows up with you.</div></div>
+        <div class="meta">
+          <div class="meta-row"><span>System</span><span>IBM Maximo</span></div>
+          <div class="meta-row"><span>Routed to</span><span>Maximo Admin</span></div>
+          <div class="meta-row"><span>Avg. response</span><span>1&ndash;2 business days</span></div>
+        </div>
+      </aside>
+
+      <main class="form-card">
+        <div class="form-head">
+          <span class="dot"></span>
+          <h3>New Request</h3>
+          <span class="tag" id="modeTag">Demo mode</span>
+        </div>
+
+        <form id="ticketForm" novalidate>
+          <div class="row2">
+            <div class="field">
+              <label>Your name<span class="req">*</span></label>
+              <input type="text" name="name" required>
+              <div class="err-msg">Please enter your name.</div>
+            </div>
+            <div class="field">
+              <label>Email<span class="req">*</span></label>
+              <input type="email" name="email" required>
+              <div class="err-msg">Please enter a valid email.</div>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label>Site / Location<span class="req">*</span></label>
+              <select name="site" required>
+                <option value="">Select&hellip;</option>
+                <option>7048</option>
+                <option>CDT Chicago</option>
+                <option>Other</option>
+              </select>
+              <div class="err-msg">Please choose a site.</div>
+            </div>
+            <div class="field">
+              <label>Priority<span class="req">*</span></label>
+              <select name="priority" required>
+                <option value="">Select&hellip;</option>
+                <option>Low</option>
+                <option>Normal</option>
+                <option>Urgent</option>
+              </select>
+              <div class="err-msg">Please choose a priority.</div>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label>Request type<span class="req">*</span></label>
+              <select name="type" required>
+                <option value="">Select&hellip;</option>
+                <option>New report / dashboard request</option>
+                <option>Asset or data correction</option>
+                <option>Access / permissions request</option>
+                <option>Bug or something broken</option>
+              </select>
+              <div class="err-msg">Please choose a request type.</div>
+            </div>
+            <div class="field">
+              <label>Maximo module / screen<span class="req">*</span></label>
+              <select name="module" required>
+                <option value="">Select&hellip;</option>
+                <option>Assets</option>
+                <option>Work Orders</option>
+                <option>Inventory</option>
+                <option>Purchasing</option>
+                <option>Reporting / BIRT</option>
+                <option>Labor / Person</option>
+                <option>Other</option>
+              </select>
+              <div class="err-msg">Please choose a module.</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Asset # or Work Order # <span class="hint">(if applicable)</span></label>
+            <input type="text" name="ref">
+          </div>
+
+          <div class="field">
+            <label>Describe your request<span class="req">*</span></label>
+            <textarea name="description" required placeholder="What do you need, and what are you trying to accomplish? For a bug, tell us what you expected vs. what happened."></textarea>
+            <div class="err-msg">Please describe your request.</div>
+          </div>
+
+          <div class="field">
+            <label>Needed by <span class="hint">(leave blank if no hard deadline)</span></label>
+            <input type="date" name="neededBy">
+          </div>
+
+          <div class="actions">
+            <button type="submit" id="submitBtn">Submit Request</button>
+            <span class="demo-flag" id="demoFlag">&#9888; Not connected yet &mdash; running in demo mode</span>
+          </div>
+        </form>
+
+        <div class="success" id="success">
+          <div class="check">&#10003;</div>
+          <h3>Request submitted</h3>
+          <p>Thanks &mdash; your ticket is logged and the Maximo admin has been notified.</p>
+          <div class="ticket" id="ticketId">MX-0000</div>
+          <br>
+          <button type="button" id="anotherBtn">Submit another request</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <footer>WeDriveU Maximo Ticketing System &middot; Internal use only</footer>
+
+<script>
+  // ====== PASTE YOUR APPS SCRIPT URL HERE TO GO LIVE ======
+  const ENDPOINT = "https://script.google.com/a/macros/wedriveu.com/s/AKfycbxIDcYpm6Ny6ItRz3OTl6Byc7qqOnwjFu2LKpiQpt8e80JvDkslO9AUEwHRZPE5gqgK/exec"
+  // ========================================================
+
+  const form = document.getElementById('ticketForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const successEl = document.getElementById('success');
+  const demoFlag = document.getElementById('demoFlag');
+  const modeTag = document.getElementById('modeTag');
+
+  const LIVE = ENDPOINT.trim().length > 0;
+  if (LIVE) { demoFlag.style.display = 'none'; modeTag.textContent = 'Live'; }
+
+  function validate() {
+    let ok = true;
+    form.querySelectorAll('[required]').forEach(function(el){
+      var field = el.closest('.field');
+      var bad = !el.value.trim() || (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value));
+      field.classList.toggle('invalid', bad);
+      if (bad) ok = false;
+    });
+    return ok;
+  }
+
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    if (!validate()) return;
+
+    var data = Object.fromEntries(new FormData(form).entries());
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting…';
+
+    try {
+      if (LIVE) {
+        await fetch(ENDPOINT, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(data)
+        });
+      } else {
+        console.log('[DEMO] Would submit:', data);
+        await new Promise(function(r){ setTimeout(r, 500); });
+      }
+      document.getElementById('ticketId').textContent =
+        'MX-' + String(Date.now()).slice(-4).padStart(4, '0');
+      form.style.display = 'none';
+      successEl.classList.add('show');
+    } catch (err) {
+      alert('Something went wrong submitting. Please try again or contact the admin directly.');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Request';
+    }
+  });
+
+  form.addEventListener('input', function(e){
+    var f = e.target.closest('.field');
+    if (f) f.classList.remove('invalid');
+  });
+
+  document.getElementById('anotherBtn').addEventListener('click', function(){
+    form.reset();
+    form.style.display = '';
+    successEl.classList.remove('show');
+  });
+</script>
+</body>
+</html>
